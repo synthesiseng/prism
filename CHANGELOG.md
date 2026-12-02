@@ -11,6 +11,7 @@
 
 ### Fixed
 
+- Disposing a surface no longer resurrects a DOM node removed by the application, takes it from a new parent, or resets the order of existing canvas children.
 - Registration copies `x`, `y`, `width` and `height` explicitly, preserving inherited and accessor-backed bounds such as `DOMRect`.
 - Atlantic's live-canvas test sampling keeps PNG capture, decoding and hashing in the browser, avoiding full-image transfers to Node and back. Downloaded PNG assertions, exact pixel comparisons and the 45-second deadline are unchanged.
 - Atlantic measures an inner content wrapper, so panels can shrink after their content changes. Its design, controls and data snapshot are unchanged.

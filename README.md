@@ -233,7 +233,10 @@ an initial attribute or style property only if its current value still matches
 Prism's last write. Application changes to other values survive cleanup, including
 CSS transforms and `box-sizing`. This also applies to each per-frame `pointer-events` and `inert`
 write. If an application writes exactly Prism's value, that write is indistinguishable
-and cleanup restores the initial value. DOM parent placement is restored as before.
+and cleanup restores the initial value. DOM cleanup undoes Prism’s move only
+while the element is still a child of its canvas. Prism does not resurrect
+removed elements, take back reparented elements, or reorder elements already
+owned by the application inside the canvas.
 
 `stop()` stops animation, leaving explicit `paintOnce()` requests active.
 Concurrent callers share the next pass; requests made inside a paint handler wait

@@ -2129,6 +2129,67 @@ describe("CanvasRuntime", () => {
       runtime.destroy();
     });
 
+    it("does not resurrect an app-removed canvas child on disposal", () => {
+      const canvas = new FakeCanvas(false);
+      canvas.ownerDocument = document;
+      const element = document.createElement("section");
+      const sibling = document.createElement("aside");
+      canvas.appendChild(element);
+      canvas.appendChild(sibling);
+      const runtime = new CanvasRuntime(canvas as unknown as HTMLCanvasElement);
+      const surface = runtime.registerSurface(element as unknown as HTMLElement, {
+        bounds: { x: 0, y: 0, width: 100, height: 50 },
+        ariaLabel: "Runtime label"
+      });
+
+      element.remove();
+      surface.dispose();
+
+      expect(element.parentNode).toBeNull();
+      expect(canvas.children).toEqual([sibling]);
+      expect(element.getAttribute("aria-label")).toBeNull();
+      runtime.destroy();
+    });
+
+    it("preserves app reordering of canvas children when a surface is disposed", () => {
+      const canvas = new FakeCanvas(false);
+      canvas.ownerDocument = document;
+      const element = document.createElement("section");
+      const sibling = document.createElement("aside");
+      canvas.appendChild(element);
+      canvas.appendChild(sibling);
+      const runtime = new CanvasRuntime(canvas as unknown as HTMLCanvasElement);
+      const surface = runtime.registerSurface(element as unknown as HTMLElement, {
+        bounds: { x: 0, y: 0, width: 100, height: 50 }
+      });
+
+      canvas.appendChild(element);
+      surface.dispose();
+
+      expect(canvas.children).toEqual([sibling, element]);
+      runtime.destroy();
+    });
+
+    it("leaves a surface in its app-selected parent on disposal", () => {
+      const canvas = new FakeCanvas(false);
+      canvas.ownerDocument = document;
+      const parent = document.createElement("main");
+      const newParent = document.createElement("aside");
+      const element = document.createElement("section");
+      parent.appendChild(element);
+      const runtime = new CanvasRuntime(canvas as unknown as HTMLCanvasElement);
+      const surface = runtime.registerSurface(element as unknown as HTMLElement, {
+        bounds: { x: 0, y: 0, width: 100, height: 50 }
+      });
+
+      newParent.appendChild(element);
+      surface.dispose();
+
+      expect(parent.children).toEqual([]);
+      expect(newParent.children).toEqual([element]);
+      runtime.destroy();
+    });
+
     it("restores multiple surfaces independently across unregister and destroy", () => {
       const canvas = new FakeCanvas(false);
       canvas.ownerDocument = document;
