@@ -10,7 +10,7 @@ const searchItems = [
     "Prism runtime layer and current scope"
   ],
   ["Quickstart", "/docs/tutorials/quickstart", "Install Prism and draw one HTML surface"],
-  ["Installation", "/docs/tutorials/installation", "Package install and browser flags"],
+  ["Installation", "/docs/tutorials/installation", "Package install and browser support"],
   ["Mental Model", "/docs/tutorials/mental-model", "What Prism owns and what apps own"],
   ["CanvasRuntime", "/docs/explanation/canvas-runtime", "Runtime class and lifecycle"],
   [
