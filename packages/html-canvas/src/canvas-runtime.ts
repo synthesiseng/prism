@@ -366,7 +366,7 @@ export class CanvasRuntime {
   }
 
   /**
-   * Unregisters a surface and restores its original DOM ownership.
+   * Unregisters a surface and releases Prism-owned DOM state.
    *
    * @param surface - Surface returned by `registerSurface()`.
    *

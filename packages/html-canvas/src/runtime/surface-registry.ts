@@ -76,7 +76,7 @@ export class SurfaceRegistry {
         const index = record ? this.records.indexOf(record) : -1;
         if (index !== -1) this.records.splice(index, 1);
         try {
-          if (domState) restoreSurfaceDomState(element, domState);
+          if (domState) restoreSurfaceDomState(this.canvas, element, domState);
         } finally {
           releaseSurfaceWrites(element);
           elementOwners.delete(element);
@@ -164,7 +164,7 @@ export class SurfaceRegistry {
     const [record] = this.records.splice(index, 1);
     if (!record) return;
     try {
-      restoreSurfaceDomState(record.surface.element, record.domState);
+      restoreSurfaceDomState(this.canvas, record.surface.element, record.domState);
     } finally {
       releaseSurfaceWrites(record.surface.element);
       elementOwners.delete(record.surface.element);
@@ -220,7 +220,11 @@ function snapshotSurfaceDomState(element: HTMLElement): SurfaceDomState {
   };
 }
 
-function restoreSurfaceDomState(element: HTMLElement, state: SurfaceDomState): void {
+function restoreSurfaceDomState(
+  canvas: HTMLCanvasElement,
+  element: HTMLElement,
+  state: SurfaceDomState
+): void {
   let writeFailed = false;
   let writeFailure: unknown;
   try {
@@ -231,17 +235,20 @@ function restoreSurfaceDomState(element: HTMLElement, state: SurfaceDomState): v
   }
 
   try {
-    if (state.parent) {
-      const restoreBefore =
-        state.placeholder?.parentNode === state.parent
-          ? state.placeholder
-          : state.nextSibling?.parentNode === state.parent
-            ? state.nextSibling
-            : null;
-      state.parent.insertBefore(element, restoreBefore);
-      state.placeholder?.remove();
-    } else {
-      element.remove();
+    // Only undo a move Prism made and still owns. Cleanup must not revive a
+    // removed node or override the app's placement of its own canvas children.
+    if (element.parentNode === canvas && state.parent !== canvas) {
+      if (state.parent) {
+        const restoreBefore =
+          state.placeholder?.parentNode === state.parent
+            ? state.placeholder
+            : state.nextSibling?.parentNode === state.parent
+              ? state.nextSibling
+              : null;
+        state.parent.insertBefore(element, restoreBefore);
+      } else {
+        element.remove();
+      }
     }
   } catch (error) {
     if (!writeFailed) throw error;

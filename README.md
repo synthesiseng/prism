@@ -24,14 +24,14 @@
   <a href="https://runprism.dev">Docs</a>
 </p>
 
-HTML-in-Canvas is coming to browsers. Past the cool demo, it gets messy.
+HTML-in-Canvas is available in Chrome. Past the cool demo, it gets messy.
 Prism handles the lifecycle so you don't have to.
 
 **Prism is a runtime for managed HTML surfaces inside canvas applications.**
 
 Author visual surfaces with HTML/CSS/SVG. Compose them inside Canvas 2D workflows. Ship data visualizations, design tools, generative art, interactive editors and more.
 
-> **Note:** Native qualification covers Chrome for Testing 158.0.8115.0 on macOS ARM64 with `chrome://flags/#canvas-draw-element` enabled and Chromium sandboxing enabled. Other browser configurations are not qualified. Fallback draws placeholders, not HTML snapshots.
+> **Browser setup:** [Chrome 157 introduced stable HTML-in-Canvas](https://developer.chrome.com/blog/html-in-canvas); leave the feature at its default in Chrome 157 and later. Browser availability is not the same as Prism qualification. See the tested configurations below. Fallback draws placeholders, not HTML snapshots.
 
 ---
 
@@ -233,7 +233,10 @@ an initial attribute or style property only if its current value still matches
 Prism's last write. Application changes to other values survive cleanup, including
 CSS transforms and `box-sizing`. This also applies to each per-frame `pointer-events` and `inert`
 write. If an application writes exactly Prism's value, that write is indistinguishable
-and cleanup restores the initial value. DOM parent placement is restored as before.
+and cleanup restores the initial value. DOM cleanup undoes Prism’s move only
+while the element is still a child of its canvas. Prism does not resurrect
+removed elements, take back reparented elements, or reorder elements already
+owned by the application inside the canvas.
 
 `stop()` stops animation, leaving explicit `paintOnce()` requests active.
 Concurrent callers share the next pass; requests made inside a paint handler wait
@@ -268,16 +271,19 @@ with `CanvasDrawElement` and Chromium sandboxing enabled. It covers ten
 geometry/pixel/click scenarios, eleven lifecycle/layout tests and seven Atlantic
 cases against the packed candidate, with five intentional cross-project skips.
 [Ordinary CI](https://github.com/synthesiseng/prism/actions/runs/40966585248)
-also passed, including Node 22 package consumers. This bounded experimental
-configuration does not establish Linux native qualification or general browser
-support. The fallback draws placeholders, not HTML. See the [release notes](https://github.com/synthesiseng/prism/blob/main/CHANGELOG.md)
-for qualification limits and release status.
+also passed, including Node 22 package consumers. Separately, local checks on
+Chrome 158.0.8127.38 on macOS ARM64 passed without forcing Canvas Draw Element:
+ten geometry/pixel/click scenarios, eleven lifecycle/layout cases, and six
+packed Atlantic native cases at DPR 1 and 2. The Atlantic feature-off control
+also passed. This local result does not qualify Chrome 157, Linux, or every
+browser build. See the [release notes](https://github.com/synthesiseng/prism/blob/main/CHANGELOG.md)
+for qualification limits.
 Native `drawable` also creates isolation; synthetic tests show that some remote
 image content is omitted, so image/export fidelity must be checked per use case.
 
 ## Considerations
 
-- Native HTML-in-Canvas is experimental.
+- Native HTML-in-Canvas availability and behavior vary across browsers.
 - Fallback mode is compatibility-only and draws placeholders, not HTML snapshots.
 - `onPaint()` and `onUpdate()` are additive. Each call registers another handler; it does not replace previous handlers.
 - `invalidate()` schedules another Prism-owned paint pass when app-owned state changes outside Prism APIs.

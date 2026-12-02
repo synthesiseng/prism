@@ -44,8 +44,8 @@ const surfaceLifecycles = new WeakMap<CanvasSurface, SurfaceLifecycle>();
  *
  * @remarks
  * Surfaces are created by `CanvasRuntime.registerSurface()`. Disposing a
- * surface unregisters it from the runtime and restores the element's original
- * DOM ownership. Surface bounds are expressed in runtime CSS pixels.
+ * surface unregisters it from the runtime and releases Prism-owned DOM state.
+ * Surface bounds are expressed in runtime CSS pixels.
  */
 export class CanvasSurface {
   /**
